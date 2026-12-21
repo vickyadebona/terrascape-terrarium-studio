@@ -42,6 +42,8 @@ describe('router utilities', () => {
     it('handles static content and account routes', () => {
       expect(parsePath('/terracare')).toEqual({ page: 'terracare', path: '/terracare' });
       expect(parsePath('/faq')).toEqual({ page: 'faq', path: '/faq' });
+      expect(parsePath('/terms')).toEqual({ page: 'terms', path: '/terms' });
+      expect(parsePath('/privacy')).toEqual({ page: 'privacy', path: '/privacy' });
       expect(parsePath('/account')).toEqual({ page: 'account', path: '/account' });
       expect(parsePath('/checkout')).toEqual({ page: 'build', path: '/studio' });
       expect(parsePath('/payments')).toEqual({ page: 'build', path: '/studio' });

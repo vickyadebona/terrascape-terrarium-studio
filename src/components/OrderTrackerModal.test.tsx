@@ -1,10 +1,11 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { screen, fireEvent, render } from '@testing-library/react';
 import { OrderTrackerModal } from './OrderTrackerModal';
 import { AllProviders } from '../test/test-utils';
 import { useCart } from '../context/CartContext';
 import { createStripeOrder } from '../utils/stripeCheckoutEngine';
 import { ACCESSORY_PRODUCTS } from '../catalog';
+import { signInMockUser } from '../test/authClientMock';
 
 function TrackerTestHost() {
   const { openTrackerModal } = useCart();
@@ -42,6 +43,7 @@ describe('OrderTrackerModal', () => {
         notes: 'Legacy Person queued the build tray.',
       })),
     };
+    signInMockUser();
     localStorage.setItem('terrascape_orders_v2', JSON.stringify([legacyOrder]));
 
     render(
@@ -74,6 +76,7 @@ describe('OrderTrackerModal', () => {
       }).order;
     const newest = { ...make(), orderId: 'TS-2610-2222' };
     const older = { ...make(), orderId: 'TS-2610-1111' };
+    signInMockUser();
     localStorage.setItem('terrascape_orders_v2', JSON.stringify([newest, older]));
 
     render(
@@ -88,5 +91,39 @@ describe('OrderTrackerModal', () => {
     fireEvent.change(picker, { target: { value: 'TS-2610-1111' } });
     expect(screen.getByText('#TS-2610-1111')).toBeInTheDocument();
     expect(screen.getByLabelText('Order')).toHaveValue('TS-2610-1111');
+  });
+});
+
+describe('OrderTrackerModal raw data', () => {
+  it('hides the raw order JSON outside development builds', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const { order } = createStripeOrder({
+      items: [
+        {
+          id: 'hw-1',
+          type: 'hardware',
+          sku: ACCESSORY_PRODUCTS.copperMicroLeds.sku,
+          name: ACCESSORY_PRODUCTS.copperMicroLeds.name,
+          unitPriceCents: ACCESSORY_PRODUCTS.copperMicroLeds.priceCents,
+          quantity: 1,
+        },
+      ],
+      customer: { name: 'Test Customer', email: 'customer@example.test' },
+      shipping: { street: '', city: '', state: '', zip: '', shippingOption: 'pickup' },
+      paymentMethod: { brand: 'visa', last4: '4242' },
+    });
+    signInMockUser();
+    localStorage.setItem('terrascape_orders_v2', JSON.stringify([order]));
+    render(
+      <AllProviders>
+        <TrackerTestHost />
+      </AllProviders>
+    );
+    fireEvent.click(screen.getByText('Open Tracker'));
+
+    expect(screen.getByText(`#${order.orderId}`)).toBeInTheDocument();
+    expect(screen.queryByText(/Demo Payload & Blueprint JSON/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Download \.json/ })).not.toBeInTheDocument();
+    vi.unstubAllEnvs();
   });
 });

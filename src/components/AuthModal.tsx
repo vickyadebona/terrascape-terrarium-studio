@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 
 export const AuthModal: React.FC = () => {
-  const { isAuthModalOpen, authModalConfig, closeAuthModal, signIn } = useAuth();
+  const { isAuthModalOpen, authModalConfig, closeAuthModal, signIn, googleSignInEnabled } = useAuth();
 
   const [mode, setMode] = useState<'signup' | 'signin'>('signup');
   const [fullName, setFullName] = useState('');
@@ -117,8 +117,8 @@ export const AuthModal: React.FC = () => {
         </p>
 
         <div className="overflow-y-auto pr-1">
-          {/* Google sign-in is simulated until Phase 3 auth, so it only shows in development builds. */}
-          {import.meta.env.DEV && (
+          {/* Shown once Google sign-in is configured for this environment. */}
+          {googleSignInEnabled && (
           <>
           <button
             type="button"
@@ -219,7 +219,7 @@ export const AuthModal: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 focus:outline-none focus:border-[#18392b] transition"
+                    className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 outline-none focus-visible:border-[#18392b] focus-visible:ring-2 focus-visible:ring-[#18392b]/30 transition"
                   />
                 </div>
               </div>
@@ -239,7 +239,7 @@ export const AuthModal: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 focus:outline-none focus:border-[#18392b] transition"
+                  className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 outline-none focus-visible:border-[#18392b] focus-visible:ring-2 focus-visible:ring-[#18392b]/30 transition"
                 />
               </div>
             </div>
@@ -259,7 +259,7 @@ export const AuthModal: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'signup' ? 'At least 8 characters' : 'Enter your password'}
-                  className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 focus:outline-none focus:border-[#18392b] transition"
+                  className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 outline-none focus-visible:border-[#18392b] focus-visible:ring-2 focus-visible:ring-[#18392b]/30 transition"
                 />
               </div>
             </div>
@@ -292,7 +292,7 @@ export const AuthModal: React.FC = () => {
             <Lock className="w-3 h-3 text-[#657a4e]" />
             <span>256-bit Encrypted Session</span>
           </span>
-          <span>Phase 3 NextAuth Ready</span>
+          <span>Passwords are never stored in plain text</span>
         </div>
       </div>
     </div>

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import type { Object3D, WebGLRenderer } from "three";
+import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 export interface Terrarium3DShowcaseProps {
   lightActive?: boolean;
@@ -56,17 +58,16 @@ export default function Terrarium3DShowcase({
 
     let disposed = false;
     let animationFrameId = 0;
-    let rendererInstance: any = null;
+    let rendererInstance: WebGLRenderer | null = null;
 
     async function initThree() {
       try {
         // Loaded on demand from the bundled three package, so the 3D code stays out of the first page load.
-        // Typed loosely: this scene code predates strict typing of the three.js API.
-        const [THREE, { GLTFLoader }, { OrbitControls }] = (await Promise.all([
+        const [THREE, { GLTFLoader }, { OrbitControls }] = await Promise.all([
           import("three"),
           import("three/examples/jsm/loaders/GLTFLoader.js"),
           import("three/examples/jsm/controls/OrbitControls.js"),
-        ])) as [any, any, any];
+        ]);
 
         if (disposed || !container) return;
 
@@ -162,16 +163,16 @@ export default function Terrarium3DShowcase({
 
         // Load Blender MCP exported GLB (/models/terrarium-hero.glb)
         const loader = new GLTFLoader();
-        const ridgeMeshes: any[] = [];
+        const ridgeMeshes: Object3D[] = [];
 
         loader.load(
           "/models/terrarium-hero.glb?v=5",
-          (gltf: any) => {
+          (gltf: GLTF) => {
             if (disposed) return;
             const root = gltf.scene;
 
-            root.traverse((obj: any) => {
-              if (obj.name === "Hardware_Power_Cord" && obj.isMesh) {
+            root.traverse((obj: Object3D) => {
+              if (obj.name === "Hardware_Power_Cord" && obj instanceof THREE.Mesh) {
                 obj.material = new THREE.MeshStandardMaterial({
                   color: 0xf6f4ee,
                   roughness: 0.65,
@@ -183,7 +184,7 @@ export default function Terrarium3DShowcase({
               if (obj.name && obj.name.startsWith("Hardware_Lid_Ridge_")) {
                 ridgeMeshes.push(obj);
                 obj.visible = stateRef.current.lidStyle === "ridged";
-                if (obj.isMesh) {
+                if (obj instanceof THREE.Mesh) {
                   obj.castShadow = false;
                   obj.receiveShadow = false;
                   obj.material = new THREE.MeshStandardMaterial({
@@ -195,7 +196,7 @@ export default function Terrarium3DShowcase({
                   });
                 }
               }
-              if (obj.name === "Vessel_Circular_Glass" && obj.isMesh) {
+              if (obj.name === "Vessel_Circular_Glass" && obj instanceof THREE.Mesh) {
                 obj.material = new THREE.MeshPhysicalMaterial({
                   color: 0xebf7f2,
                   transparent: true,
@@ -314,7 +315,7 @@ export default function Terrarium3DShowcase({
     <div
       className={`terrarium-showcase ${compact ? "compact" : ""} ${lightOn ? "light-active" : "light-dim"}`}
     >
-      {/* Simplified, Friendly Controls: Just "3D" and "Studio" + "Fogger" and "LED" */}
+      {/* Simplified, Friendly Controls: Just "3D" and "Studio" + "Mister" and "Light" */}
       <div className="showcase-toolbar">
         <div className="mode-pill-group" role="tablist" aria-label="Showcase mode">
           <button
@@ -344,7 +345,7 @@ export default function Terrarium3DShowcase({
             onClick={() => setMistOn(!mistOn)}
           >
             <span className="dot mist" />
-            Fogger
+            Mister
           </button>
           <button
             type="button"
@@ -352,7 +353,7 @@ export default function Terrarium3DShowcase({
             onClick={() => setLightOn(!lightOn)}
           >
             <span className="dot warm" />
-            LED
+            Light
           </button>
         </div>
       </div>
@@ -366,8 +367,12 @@ export default function Terrarium3DShowcase({
           {webglStatus === "loading" && (
             <div className="webgl-loading">
               <img
-                src="/renders/terrarium-assembled.png?v=5"
+                src="/renders/terrarium-assembled.webp?v=6"
                 alt="3D Terrarium preview"
+                loading="lazy"
+                decoding="async"
+                width={1200}
+                height={1500}
               />
               <span>Loading 3D Model…</span>
             </div>
@@ -389,7 +394,7 @@ export default function Terrarium3DShowcase({
               <span className="fog-layer f2" />
             </div>
           )}
-          <div className="webgl-hint">Studio photography · Toggle Fogger & LED above</div>
+          <div className="webgl-hint">Studio photography · Toggle Mister & Light above</div>
         </div>
       </div>
 

@@ -36,8 +36,8 @@ const STAGES: StageMeta[] = [
   },
   {
     key: 'CIRCUIT_SOLDERING',
-    label: 'Circuit Soldering',
-    description: 'Our team solders the PWM circadian LED & ultrasonic piezo mist circuit.',
+    label: 'Lid Assembly',
+    description: 'Our team assembles and tests the lid light, fan & mister.',
     icon: Wrench,
   },
   {
@@ -187,13 +187,15 @@ export const OrderTrackerModal: React.FC = () => {
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#18392b]" />
                 <span className="font-semibold text-[#18392b]">
-                  Payment Captured &amp; Blueprint Verified via Stripe
+                  Demo order recorded · Blueprint verified (no real charge)
                 </span>
               </div>
               <p className="text-xs text-[#546358]">
                 {activeOrder.trackingNumber ? (
                   <>
-                    Tracking code: <span className="font-mono text-[#18392b] font-medium">{activeOrder.trackingNumber}</span> ({activeOrder.carrier})
+                    Demo tracking code:{' '}
+                    <span className="font-mono text-[#18392b] font-medium">{activeOrder.trackingNumber}</span>
+                    {' '}({activeOrder.carrier}) — not a live carrier shipment
                   </>
                 ) : (
                   activeOrder.deliveryOptionTitle
@@ -215,7 +217,7 @@ export const OrderTrackerModal: React.FC = () => {
                 Studio Assembly Stages
               </label>
               {/* Development builds only: the studio advances real orders from the Phase 3 workbench. */}
-              {import.meta.env.DEV && currentStageIndex < STAGES.length - 1 && (
+              {process.env.NODE_ENV !== "production" && currentStageIndex < STAGES.length - 1 && (
                 <button
                   onClick={() => advanceOrderStage(activeOrder.orderId)}
                   className="px-2.5 py-1 rounded-lg bg-[#f0ede3] hover:bg-[#eae5d8] text-[#18392b] text-xs border border-[rgba(24,57,43,0.18)] font-medium transition cursor-pointer flex items-center gap-1 shadow-sm"
@@ -356,17 +358,22 @@ export const OrderTrackerModal: React.FC = () => {
                   <span className="font-mono">{formatCentsExact(activeOrder.taxCents)}</span>
                 </div>
                 <div className="flex justify-between font-bold text-[#18392b] pt-1 border-t border-[rgba(24,57,43,0.14)]">
-                  <span>Total Paid (Stripe):</span>
+                  <span>Demo total (not charged):</span>
                   <span className="font-mono">{formatCentsExact(activeOrder.totalCents)} USD</span>
                 </div>
                 <div className="text-[10px] text-[#546358] font-mono pt-0.5">
-                  Method: {activeOrder.paymentMethodDetails.brand} (•••• {activeOrder.paymentMethodDetails.last4})
+                  Method: {activeOrder.paymentMethodDetails.brand}
+                  {activeOrder.paymentMethodDetails.last4 !== 'DEMO'
+                    ? ` (•••• ${activeOrder.paymentMethodDetails.last4})`
+                    : ' · simulated'}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Serialized JSON Blueprint Export */}
+          {/* Raw order and blueprint data for our team when fulfilling orders. Development builds
+              only; customers never see it. It moves to the team's /admin page with the backend. */}
+          {process.env.NODE_ENV !== "production" && (
           <div>
             <div className="flex items-center justify-between mb-2">
               <button
@@ -374,7 +381,7 @@ export const OrderTrackerModal: React.FC = () => {
                 className="text-xs font-mono uppercase text-[#546358] hover:text-[#18392b] flex items-center gap-1 cursor-pointer"
               >
                 <FileCode2 className="w-3.5 h-3.5 text-[#657a4e]" />
-                <span>{showRawJson ? 'Hide Raw Stripe & Blueprint JSON' : 'Inspect Raw Stripe & Blueprint JSON'}</span>
+                <span>{showRawJson ? 'Hide Demo Payload & Blueprint JSON' : 'Inspect Demo Payload & Blueprint JSON'}</span>
               </button>
               <div className="flex items-center gap-2">
                 <button
@@ -399,6 +406,7 @@ export const OrderTrackerModal: React.FC = () => {
               </pre>
             )}
           </div>
+          )}
         </div>
 
         {/* Modal Footer */}

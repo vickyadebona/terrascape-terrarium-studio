@@ -6,6 +6,8 @@ export type Page =
   | "terracare"
   | "about"
   | "faq"
+  | "terms"
+  | "privacy"
   | "account"
   | "notFound";
 
@@ -24,6 +26,8 @@ export const ROUTES = {
   STUDIO: "/studio",
   TERRACARE: "/terracare",
   FAQ: "/faq",
+  TERMS: "/terms",
+  PRIVACY: "/privacy",
   ACCOUNT: "/account",
   EDITIONS: "/editions",
 } as const;
@@ -91,6 +95,20 @@ export function parsePath(pathname: string): RouteInfo {
     };
   }
 
+  if (clean === "/terms") {
+    return {
+      page: "terms",
+      path: "/terms",
+    };
+  }
+
+  if (clean === "/privacy") {
+    return {
+      page: "privacy",
+      path: "/privacy",
+    };
+  }
+
   if (clean === "/account") {
     return {
       page: "account",
@@ -147,6 +165,10 @@ export function resolvePath(
       return { path: "/terracare" };
     case "faq":
       return { path: "/faq" };
+    case "terms":
+      return { path: "/terms" };
+    case "privacy":
+      return { path: "/privacy" };
     case "account":
       return { path: "/account" };
     case "edition":
