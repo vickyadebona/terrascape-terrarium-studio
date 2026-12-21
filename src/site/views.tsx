@@ -642,6 +642,68 @@ function NotFoundPage({ navigate }: { navigate: (page: Page) => void }) {
   );
 }
 
+function LegalPage({
+  kind,
+  navigate,
+}: {
+  kind: "terms" | "privacy";
+  navigate: (page: Page) => void;
+}) {
+  const isTerms = kind === "terms";
+  return (
+    <section className="about-hero" style={{ maxWidth: "42rem", margin: "0 auto" }}>
+      <div>
+        <p className="eyebrow">{isTerms ? "Terms of use" : "Privacy"}</p>
+        <h1>{isTerms ? "Terms of Use" : "Privacy Policy"}</h1>
+        <p className="lead">
+          {isTerms
+            ? "TerraScape is a prototype studio experience. Checkout is simulated and does not collect payment credentials or charge a card."
+            : "We keep collector accounts and studio data only as needed to run this prototype. Checkout does not collect credit card numbers."}
+        </p>
+      </div>
+      <div style={{ display: "grid", gap: "1rem", fontSize: "0.95rem", lineHeight: 1.6 }}>
+        {isTerms ? (
+          <>
+            <p>
+              By creating an account or placing a demo order, you agree to use the site for browsing
+              and prototyping only. Demo orders, tracking codes, and receipts are illustrative and
+              are not real shipments or payments.
+            </p>
+            <p>
+              Product descriptions, pricing, and availability may change as the studio lineup
+              evolves. Living plants are unique; photos and 3D previews are representative.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              Account data (name, email, and optional payment preference labels) is stored so you
+              can sign in and manage your collector profile. Greenhouse and demo order details may
+              be kept in your browser for your signed-in session and are cleared when you sign out.
+            </p>
+            <p>
+              We do not sell personal information. Newsletter signup is disabled until a delivery
+              destination and fuller policy are in place. Contact the studio team if you want an
+              account removed.
+            </p>
+          </>
+        )}
+        <div className="not-found-actions">
+          <button className="primary-button" onClick={() => navigate("home")}>
+            Back to the collection <ArrowIcon />
+          </button>
+          <button
+            className="secondary-outline-button"
+            onClick={() => navigate(isTerms ? "privacy" : "terms")}
+          >
+            {isTerms ? "Privacy Policy" : "Terms of Use"}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /**
  * TERRACARE PAGE: Assembly instructions + ongoing care guide.
  */
@@ -1442,7 +1504,10 @@ function Account({
               {mode === "signup" ? "Create my account" : "Sign in"} <ArrowIcon />
             </button>
           </form>
-          <small>By continuing, you agree to our Terms and Privacy Policy.</small>
+          <small>
+            By continuing, you agree to our{' '}
+            <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.
+          </small>
         </div>
       )}
     </section>
@@ -1490,6 +1555,14 @@ export function TerraCareView() {
 
 export function FaqView() {
   return <FaqPage navigate={useAppNavigate()} />;
+}
+
+export function TermsView() {
+  return <LegalPage kind="terms" navigate={useAppNavigate()} />;
+}
+
+export function PrivacyView() {
+  return <LegalPage kind="privacy" navigate={useAppNavigate()} />;
 }
 
 export function NotFoundView() {

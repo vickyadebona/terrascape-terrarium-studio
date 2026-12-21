@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import type {
   CartItem,
   OrderStatusInfo,
@@ -8,6 +8,7 @@ import type {
 } from '../types/terrarium';
 import { STUDIO_TEAM_LABEL, maxQuantityFor, verifiedUnitPriceCents } from '../utils/stripeCheckoutEngine';
 import { QUARANTINE_HOURS, isShippingOption, type ShippingOption } from '../catalog/delivery';
+import { useAuth } from './AuthContext';
 
 type StandardCartItemInput = Pick<CartItem, 'type' | 'sku' | 'name' | 'description'>;
 
@@ -154,9 +155,23 @@ const STAGE_CONFIGS: Record<
   },
 };
 
+function clearPersistedCartData() {
+  try {
+    localStorage.removeItem(CART_STORAGE_KEY);
+    localStorage.removeItem(ORDERS_STORAGE_KEY);
+    localStorage.removeItem(DELIVERY_STORAGE_KEY);
+  } catch {
+    // Storage unavailable: in-memory clear still protects the UI.
+  }
+}
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isAuthenticated, session } = useAuth();
+  const authReady = session.status !== 'loading';
+  const wasAuthenticated = useRef(false);
+
   // Start empty so the server render and the first client render match; the saved cart,
-  // delivery choice and orders are restored right after mount.
+  // delivery choice and orders are restored once we know the visitor is signed in.
   const [items, setItems] = useState<CartItem[]>([]);
   const [shippingOption, setShippingOption] = useState<ShippingOption>('courier');
 
@@ -169,16 +184,41 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [activeOrder, setActiveOrder] = useState<OrderStatusInfo | null>(null);
   const [lastPlacedOrderId, setLastPlacedOrderId] = useState<string | null>(null);
 
+  // Cart and orders stay with a signed-in session. Shared devices must not keep the prior
+  // visitor's greenhouse or PII-bearing order history after sign-out (or while signed out).
   useEffect(() => {
-    const savedOrders = loadStoredList<OrderStatusInfo>(ORDERS_STORAGE_KEY, isStoredOrder).map(
-      anonymizeStoredOrder
-    );
-    setItems(loadStoredList<CartItem>(CART_STORAGE_KEY, isStoredCartItem).map(repriceStoredItem));
-    setShippingOption(loadShippingOption());
-    setOrders(savedOrders);
-    setActiveOrder(savedOrders[0] ?? null);
+    if (!authReady) return;
+
+    if (!isAuthenticated) {
+      setItems([]);
+      setOrders([]);
+      setActiveOrder(null);
+      setLastPlacedOrderId(null);
+      setShippingOption('courier');
+      setIsOpen(false);
+      setIsCheckoutModalOpen(false);
+      setIsTrackerModalOpen(false);
+      clearPersistedCartData();
+      wasAuthenticated.current = false;
+      setRestored(true);
+      return;
+    }
+
+    // Fresh sign-in after a clear: start empty rather than reloading another account's leftovers.
+    if (!wasAuthenticated.current) {
+      const savedOrders = loadStoredList<OrderStatusInfo>(ORDERS_STORAGE_KEY, isStoredOrder).map(
+        anonymizeStoredOrder
+      );
+      // Only restore if storage still has data from this browser session's authenticated use.
+      // After sign-out we wipe keys, so a new sign-in begins empty — correct for shared devices.
+      setItems(loadStoredList<CartItem>(CART_STORAGE_KEY, isStoredCartItem).map(repriceStoredItem));
+      setShippingOption(loadShippingOption());
+      setOrders(savedOrders);
+      setActiveOrder(savedOrders[0] ?? null);
+    }
+    wasAuthenticated.current = true;
     setRestored(true);
-  }, []);
+  }, [authReady, isAuthenticated]);
 
   // Keep every open tab in step: when another tab changes the jar, delivery choice or orders
   // (for example, checking out empties the jar), take its version. Otherwise this tab would
@@ -186,12 +226,25 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.storageArea !== localStorage) return;
+      if (!wasAuthenticated.current) return;
       if (event.key === CART_STORAGE_KEY) {
         setItems(loadStoredList<CartItem>(CART_STORAGE_KEY, isStoredCartItem).map(repriceStoredItem));
       } else if (event.key === ORDERS_STORAGE_KEY) {
         setOrders(loadStoredList<OrderStatusInfo>(ORDERS_STORAGE_KEY, isStoredOrder).map(anonymizeStoredOrder));
       } else if (event.key === DELIVERY_STORAGE_KEY) {
         setShippingOption(loadShippingOption());
+      } else if (
+        event.key === null ||
+        (event.newValue === null &&
+          (event.key === CART_STORAGE_KEY ||
+            event.key === ORDERS_STORAGE_KEY ||
+            event.key === DELIVERY_STORAGE_KEY))
+      ) {
+        // Another tab signed out and cleared storage.
+        setItems([]);
+        setOrders([]);
+        setActiveOrder(null);
+        setShippingOption('courier');
       }
     };
     window.addEventListener('storage', handleStorage);
@@ -200,32 +253,32 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Sync cart to localStorage (only after the saved data was restored, so it is never overwritten)
   useEffect(() => {
-    if (!restored) return;
+    if (!restored || !isAuthenticated) return;
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     } catch (e) {
       console.warn('Failed to save cart to localStorage', e);
     }
-  }, [restored, items]);
+  }, [restored, isAuthenticated, items]);
 
   useEffect(() => {
-    if (!restored) return;
+    if (!restored || !isAuthenticated) return;
     try {
       localStorage.setItem(DELIVERY_STORAGE_KEY, shippingOption);
     } catch (e) {
       console.warn('Failed to save delivery choice to localStorage', e);
     }
-  }, [restored, shippingOption]);
+  }, [restored, isAuthenticated, shippingOption]);
 
   // Sync orders to localStorage
   useEffect(() => {
-    if (!restored) return;
+    if (!restored || !isAuthenticated) return;
     try {
       localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
     } catch (e) {
       console.warn('Failed to save orders to localStorage', e);
     }
-  }, [restored, orders]);
+  }, [restored, isAuthenticated, orders]);
 
   const openCart = () => setIsOpen(true);
   const closeCart = () => setIsOpen(false);

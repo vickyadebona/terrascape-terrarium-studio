@@ -219,7 +219,7 @@ export const AuthModal: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 focus:outline-none focus:border-[#18392b] transition"
+                    className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 outline-none focus-visible:border-[#18392b] focus-visible:ring-2 focus-visible:ring-[#18392b]/30 transition"
                   />
                 </div>
               </div>
@@ -239,7 +239,7 @@ export const AuthModal: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 focus:outline-none focus:border-[#18392b] transition"
+                  className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 outline-none focus-visible:border-[#18392b] focus-visible:ring-2 focus-visible:ring-[#18392b]/30 transition"
                 />
               </div>
             </div>
@@ -259,7 +259,7 @@ export const AuthModal: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'signup' ? 'At least 8 characters' : 'Enter your password'}
-                  className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 focus:outline-none focus:border-[#18392b] transition"
+                  className="w-full bg-white border border-[rgba(24,57,43,0.18)] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#18392b] placeholder:text-[#546358]/60 outline-none focus-visible:border-[#18392b] focus-visible:ring-2 focus-visible:ring-[#18392b]/30 transition"
                 />
               </div>
             </div>

@@ -231,11 +231,10 @@ describe('After an order goes through', () => {
     fireEvent.click(screen.getByRole('button', { name: /Add to Greenhouse/ }));
 
     const jar = await screen.findByRole('dialog', { name: /Your Greenhouse/ });
-    fireEvent.click(within(jar).getByText('Proceed to Stripe Checkout'));
-    const checkout = await screen.findByRole('dialog', { name: /Stripe Embedded Checkout/ });
+    fireEvent.click(within(jar).getByText('Proceed to Demo Checkout'));
+    const checkout = await screen.findByRole('dialog', { name: /Demo \/ Simulated Checkout/ });
     fireEvent.click(within(checkout).getByRole('radio', { name: /Studio pickup/ }));
-    fireEvent.click(within(checkout).getByRole('button', { name: /Auto-fill Stripe 4242 Test Card/ }));
-    fireEvent.click(within(checkout).getByRole('button', { name: /Authorize & Pay/ }));
+    fireEvent.click(within(checkout).getByRole('button', { name: /Place demo order/ }));
 
     expect(await screen.findByRole('dialog', { name: /Workshop Assembly Tracker/ }, { timeout: 5000 })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('terrascape_cart_v2') ?? '[]')).toEqual([]);

@@ -162,8 +162,9 @@ const deliveryMethodFor = (option: ShippingOption): FulfillmentType =>
   DELIVERY_OPTIONS[option].assembled ? 'assembled_local' : 'diy_kit_shipped';
 
 /**
- * Creates an authoritative OrderStatusInfo record with initial BLUEPRINT_RECEIVED stage,
- * deterministic Stripe PaymentIntent simulation, and workshop tracking payload.
+ * Creates a demo OrderStatusInfo record with initial BLUEPRINT_RECEIVED stage.
+ * Payment intents, tracking numbers, and receipt URLs are simulated local data only —
+ * nothing is sent to Stripe or a carrier.
  * Throws if the cart can't be priced, so an empty or tampered cart never becomes an order.
  */
 export function createStripeOrder(params: {
@@ -193,7 +194,7 @@ export function createStripeOrder(params: {
 
   const now = new Date();
   const orderId = `TS-${now.getFullYear().toString().slice(2)}${String(now.getMonth() + 1).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
-  const paymentIntentId = `pi_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
+  const paymentIntentId = `demo_pi_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
 
   const delivery = DELIVERY_OPTIONS[params.shipping.shippingOption];
   const estDelivery = addBusinessDays(now, delivery.leadBusinessDays.max).toLocaleDateString('en-US', {
@@ -207,7 +208,7 @@ export function createStripeOrder(params: {
       stage: 'BLUEPRINT_RECEIVED',
       timestamp: now.toISOString(),
       title: 'Blueprint Received & Queued in Studio',
-      notes: `Order #${orderId} verified with ${params.items.length} build(s). BOM validated against master parts ledger. Our team queued the physical build tray.`,
+      notes: `Demo order #${orderId} verified with ${params.items.length} build(s). BOM validated against master parts ledger. Our team queued the physical build tray. No real payment was charged.`,
       technician: STUDIO_TEAM_LABEL,
     },
   ];
@@ -237,21 +238,23 @@ export function createStripeOrder(params: {
     stageHistory: initialHistory,
     createdAt: now.toISOString(),
     estimatedDeliveryDate: estDelivery,
-    // Only shipped kits get a carrier tracking number; courier and pickup orders are handed over by the studio.
+    // Demo carrier codes only — not real UPS tracking. Courier/pickup stay without a code.
     trackingNumber:
       params.shipping.shippingOption === 'shipped'
-        ? `1Z99999999${Math.floor(10000000 + Math.random() * 90000000)}`
+        ? `DEMO-UPS-${Math.floor(10000000 + Math.random() * 90000000)}`
         : undefined,
     carrier: delivery.carrier,
   };
 
-  // Serialized Stripe PaymentIntent Payload
+  // Local demo payload shaped like a PaymentIntent for the order inspector — not sent anywhere.
   const stripeIntent = {
     id: paymentIntentId,
     object: 'payment_intent',
     amount: quote.totalCents,
     currency: 'usd',
     status: 'succeeded',
+    livemode: false,
+    demo: true,
     customer: {
       name: params.customer.name,
       email: params.customer.email,
@@ -261,6 +264,7 @@ export function createStripeOrder(params: {
       terrascape_version: '1.0.0',
       item_count: params.items.length,
       delivery_mode: order.deliveryMethod,
+      checkout_mode: 'demo_simulated',
       blueprints: JSON.stringify(
         verifiedItems
           .filter((i) => i.blueprint)
@@ -271,16 +275,17 @@ export function createStripeOrder(params: {
           }))
       ),
     },
-    payment_method_types: ['card', 'link', 'cashapp', 'klarna', 'affirm'],
+    payment_method_types: ['demo'],
     charges: {
       data: [
         {
-          id: `ch_${Math.random().toString(36).slice(2, 10)}`,
-          paid: true,
-          amount_captured: quote.totalCents,
-          receipt_url: `https://pay.stripe.com/receipts/terrascape/${orderId}`,
+          id: `demo_ch_${Math.random().toString(36).slice(2, 10)}`,
+          paid: false,
+          amount_captured: 0,
+          // Clearly not a Stripe-hosted receipt.
+          receipt_url: `https://terrascape.demo/receipts/${orderId}`,
           payment_method_details: {
-            type: 'card',
+            type: 'demo',
             card: {
               brand: params.paymentMethod.brand,
               last4: params.paymentMethod.last4,

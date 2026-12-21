@@ -14,7 +14,9 @@ import {
   FaqView,
   NotFoundView,
   OurStoryView,
+  PrivacyView,
   StudioView,
+  TermsView,
   TerraCareView,
 } from '../site/views';
 
@@ -59,6 +61,10 @@ function RouteForPath() {
       return <TerraCareView />;
     case '/faq':
       return <FaqView />;
+    case '/terms':
+      return <TermsView />;
+    case '/privacy':
+      return <PrivacyView />;
     case '/account':
       return <AccountView initialMode={mode === 'login' ? 'login' : 'signup'} />;
   }
