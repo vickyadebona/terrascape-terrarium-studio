@@ -5,6 +5,7 @@ import { AllProviders } from '../test/test-utils';
 import { useCart } from '../context/CartContext';
 import { buildStudioBlueprint } from '../catalog/studioBlueprint';
 import { SOIL_RECIPES } from '../catalog';
+import { signInMockUser } from '../test/authClientMock';
 
 // Test host to drive CartContext actions
 function CartTestHost() {
@@ -32,6 +33,7 @@ function CartTestHost() {
 describe('CartDrawer Component', () => {
   beforeEach(() => {
     localStorage.clear();
+    signInMockUser();
   });
 
   it('does not render dialog when closed', () => {
@@ -177,6 +179,7 @@ describe('CartDrawer Component', () => {
 
 describe('Greenhouse across browser tabs', () => {
   it('empties when another tab empties it, and does not write the old greenhouse back', async () => {
+    signInMockUser();
     render(
       <AllProviders>
         <CartTestHost />

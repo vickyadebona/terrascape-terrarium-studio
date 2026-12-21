@@ -1,25 +1,25 @@
-# 🌿 TerraScape — Living Terrariums & Smart Vivarium Studio
+# TerraScape — Living Terrariums & Smart Vivarium Studio
 
-An interactive botanical terrarium studio and e-commerce platform built with **React 19**, **TypeScript**, **Tailwind CSS v4**, **Three.js WebGL**, and procedural **Web Audio APIs**.
+An interactive botanical terrarium studio and e-commerce prototype built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **Three.js WebGL**, **Better Auth**, and **Postgres (Prisma / Neon)**.
 
 🔗 **Developer:** [Vicky Adebona](https://github.com/vickyadebona)  
 🔧 **Hardware & Botany Partner:** Andrew Hung
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-- **Guided Studio Wizard:** 4-step progressive configurator (**Vessel & Smart Lid** $\rightarrow$ **Stratified Foundation** $\rightarrow$ **Live Flora** $\rightarrow$ **Hardscape Details**).
+- **Guided Studio Wizard:** 4-step progressive configurator (**Vessel & Smart Lid** → **Stratified Foundation** → **Live Flora** → **Hardscape Details**).
 - **Dual Visualizer Stage:** Procedural 2D cross-section architectural cutaway ([`Terrarium2DLayeredView.tsx`](./src/Terrarium2DLayeredView.tsx)) paired with an interactive 3D WebGL showcase with orbit controls and mist particles ([`Terrarium3DShowcase.tsx`](./src/Terrarium3DShowcase.tsx)).
 - **Curated Signature Editions:** Ready-to-ship 1-of-1 vivariums with high-resolution photography, technical specs, and one-click cart additions.
 - **Integrated Smart Lid:** warm 3000K light with an on/off button, a fan that keeps the glass clear, and a mister, standard with every order today (the lineup is being revised).
-- **Tamper-Resistant Pricing & Order Engine:** Authoritative server-style catalog recalculation against master SKUs before checkout.
-- **5-Stage Living Assembly Tracker:** Tracks living vivariums through Andrew's actual workshop process (`BLUEPRINT_RECEIVED` $\rightarrow$ `CIRCUIT_SOLDERING` $\rightarrow$ `PLANTING` $\rightarrow$ `QUARANTINE` $\rightarrow$ `SHIPPED`).
+- **Demo Checkout:** Simulated checkout for the prototype — no real card numbers are collected and no payment is charged. Tracking and receipt details are demo data.
+- **5-Stage Living Assembly Tracker:** Tracks living vivariums through the workshop process (`BLUEPRINT_RECEIVED` → `CIRCUIT_SOLDERING` → `PLANTING` → `QUARANTINE` → `SHIPPED`).
 - **Zero-Asset Web Audio:** Procedurally synthesized organic sound effects (pop sweeps, sand crunches, mist hiss) with zero audio file downloads.
 
 ---
 
-## 🗂️ Architecture & Onboarding
+## Architecture & Onboarding
 
 For details on the modular architecture, data flows, and technical subsystems, see **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
 
@@ -32,24 +32,26 @@ src/
 ├── context/                    # AuthContext & CartContext with local persistence
 ├── components/                 # CartDrawer, AuthModal, StripeCheckoutModal, OrderTrackerModal
 ├── catalog/                    # Single product catalog (integer cents), editions, delivery & Studio blueprint builder
-└── utils/                      # URL aliases, Stripe checkout engine & Web Audio synthesizer
+└── utils/                      # URL aliases, checkout engine & Web Audio synthesizer
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 Requires **Node 22** (pinned in `.nvmrc`; run `nvm use`).
 
 ```bash
 # Clone the repository
-git clone https://github.com/vickyadebona/terrascape.git
-cd terrascape
+git clone https://github.com/vickyadebona/terrascape-terrarium-studio.git
+cd terrascape-terrarium-studio
 
 # Install dependencies & start the Next.js dev server (http://localhost:3000)
 npm install
 npm run dev
 ```
+
+Copy `.env.example` to `.env` and fill in the database and auth values before using accounts or `npm run build` against a live Postgres instance.
 
 ### Checks
 

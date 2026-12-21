@@ -246,7 +246,8 @@ describe('createStripeOrder', () => {
     });
     expect(order.deliveryMethod).toBe('diy_kit_shipped');
     expect(order.assemblyCents).toBe(0);
-    expect(order.trackingNumber).toMatch(/^1Z/);
+    expect(order.trackingNumber).toMatch(/^DEMO-UPS-/);
+    expect(order.trackingNumber).not.toMatch(/^1Z/);
   });
 
   it('refuses to create an order for an empty cart', () => {

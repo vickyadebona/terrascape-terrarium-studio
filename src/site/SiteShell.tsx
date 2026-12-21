@@ -77,7 +77,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="header-actions">
-          {orders.length > 0 && (
+          {/* Orders hold name/email/address — only show the tracker while signed in. */}
+          {currentUser && orders.length > 0 && (
             <button
               className="text-button"
               onClick={() => openTrackerModal()}

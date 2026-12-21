@@ -50,7 +50,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onLoadCustomBlueprintToS
       openAuthModal({
         title: 'Sign In to Finalize Order',
         message:
-          'Every TerraScape is an individually serialized living ecosystem. An account is required to link your custom terrarium blueprints, track your 5-stage workshop assembly, and securely process payment.',
+          'Every TerraScape is an individually serialized living ecosystem. An account is required to link your custom terrarium blueprints, track your 5-stage workshop assembly, and run the demo checkout.',
         onAuthenticated: () => {
           openCheckoutModal();
         },
@@ -389,18 +389,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onLoadCustomBlueprintToS
               className="w-full py-3.5 px-4 rounded-xl bg-[#18392b] hover:bg-[#11291f] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer tracking-wide"
             >
               <Lock className="w-4 h-4 opacity-80" />
-              <span>Proceed to Stripe Checkout</span>
+              <span>Proceed to Demo Checkout</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
-            <div className="text-center text-[11px] text-[#546358] flex items-center justify-center gap-2">
-              <span>Secure 256-bit Checkout</span>
-              <span>•</span>
-              <span>Apple Pay</span>
-              <span>•</span>
-              <span>Google Pay</span>
-              <span>•</span>
-              <span>{ARRIVAL_GUARANTEE_DAYS}-Day Guarantee</span>
+            <div className="text-center text-[11px] text-[#546358] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+              <span>Demo checkout · No real payment is charged</span>
+              <span className="hidden sm:inline">•</span>
+              <span>{ARRIVAL_GUARANTEE_DAYS}-Day Guarantee (when live)</span>
             </div>
           </div>
         )}
